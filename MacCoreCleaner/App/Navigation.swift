@@ -25,6 +25,29 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
     /// Localized sidebar / screen title.
     var title: String { tr("nav.\(rawValue)") }
 
+    /// Context-specific subtitle for the screen header.
+    var subtitle: String {
+        switch self {
+        case .dashboard: return tr("ui.subtitle")
+        case .smartScan: return tr("smart.subtitle")
+        case .storage: return tr("stor.heroHint")
+        case .memory: return tr("mem.stat.usedTotal.subtitle")
+        case .cpu: return tr("cpu.liveUsage")
+        case .temperature: return tr("telemetry.history")
+        case .battery: return tr("power.capacity")
+        case .network: return tr("network.interfaces")
+        case .developer: return tr("dev.empty.message")
+        case .applications: return tr("apps.subtitle")
+        case .largeFiles: return tr("large.subtitle")
+        case .browser: return tr("browser.subtitle")
+        case .speed: return tr("speed.subtitle")
+        case .protection: return tr("protect.note")
+        case .spaceMap: return tr("spacemap.hint")
+        case .duplicates: return tr("dup.idle.message")
+        case .settings: return tr("set.menuBarCaption")
+        }
+    }
+
     var systemImage: String {
         switch self {
         case .dashboard: return "gauge.with.dots.needle.50percent"

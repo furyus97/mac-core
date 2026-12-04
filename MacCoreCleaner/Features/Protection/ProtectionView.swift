@@ -213,7 +213,11 @@ final class ProtectionViewModel: ObservableObject {
 // MARK: - View
 
 struct ProtectionView: View {
-    @StateObject private var vm = ProtectionViewModel()
+    @StateObject private var vm: ProtectionViewModel
+
+    init(vm: ProtectionViewModel? = nil) {
+        _vm = StateObject(wrappedValue: vm ?? ProtectionViewModel())
+    }
 
     var body: some View {
         ScrollView {
@@ -342,9 +346,15 @@ struct ProtectionView: View {
             Spacer(minLength: Theme.Spacing.sm)
             StateChip(state: check.state, informational: check.isInformational)
             if let url = check.settingsURL {
-                Button(tr("protect.openSettings")) { NSWorkspace.shared.open(url) }
-                    .buttonStyle(.softCapsule)
-                    .frame(minWidth: 120, alignment: .trailing)
+                if check.state == .off {
+                    Button(tr("protect.openSettings")) { NSWorkspace.shared.open(url) }
+                        .buttonStyle(PrimaryGradientButtonStyle(tint: AppColor.danger))
+                        .frame(minWidth: 120, alignment: .trailing)
+                } else {
+                    Button(tr("protect.openSettings")) { NSWorkspace.shared.open(url) }
+                        .buttonStyle(.softCapsule)
+                        .frame(minWidth: 120, alignment: .trailing)
+                }
             } else {
                 Color.clear.frame(width: 120, height: 1)
             }

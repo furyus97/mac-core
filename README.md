@@ -26,7 +26,7 @@ MAC CORE is a native macOS system monitor and cleaner built with SwiftUI and App
 | Developer | Xcode DerivedData/Archives, Simulator, SwiftPM, Homebrew, Gradle caches |
 | Applications | Size and last-opened date, unused-app filter, uninstall together with leftovers matched by bundle identifier |
 | Browsers | Supported caches, cookies, history and sessions for Safari, Chrome, Edge and Firefox |
-| Menu bar | Up to four of nine metrics, with order, format, units, individual sensors and refresh rate |
+| Menu bar | Up to eight of ten metrics, each as its own widget (value, line chart, bar chart or plain text). Click a widget for its popup: CPU, GPU, RAM, disks, network, sensors or battery, with history and top processes |
 
 Ten interface languages (English, Korean, Japanese, Simplified and Traditional Chinese, Spanish, French, German, Brazilian Portuguese, Arabic with RTL). Light and dark appearance.
 
@@ -40,7 +40,7 @@ Ten interface languages (English, Korean, Japanese, Simplified and Traditional C
 - No account, analytics, advertising or network requests. Everything is processed on your Mac.
 - No privileged helper, kernel extension, fan control or charge control.
 
-Temperature and some power readings use IOKit/HID interfaces that are not public API contracts. Sensors vary by Mac and macOS version; unavailable values show as `—` and are never guessed.
+Temperature, GPU and some power readings use IOKit/HID, SMC and IORegistry interfaces that are not public API contracts. Sensors vary by Mac and macOS version; unavailable values show as `—` and are never guessed.
 
 ## Requirements
 

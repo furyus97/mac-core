@@ -224,7 +224,6 @@ struct DuplicatesView: View {
             }
         }
         .safeAreaInset(edge: .bottom) { bottomBar }
-        .onDisappear { if vm.isScanning { vm.cancelScan() } }
         .sheet(isPresented: $vm.showReview) {
             DuplicatesReviewSheet(
                 files: vm.pending,

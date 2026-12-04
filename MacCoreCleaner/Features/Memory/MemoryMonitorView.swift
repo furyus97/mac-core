@@ -3,7 +3,11 @@ import SwiftUI
 /// Live memory monitor: a usage ring with key statistics, a non-destructive
 /// cleanup suggestion, and the heaviest apps with a confirm-gated terminate action.
 struct MemoryMonitorView: View {
-    @StateObject private var vm = MemoryMonitorViewModel()
+    @StateObject private var vm: MemoryMonitorViewModel
+
+    init(vm: MemoryMonitorViewModel? = nil) {
+        _vm = StateObject(wrappedValue: vm ?? MemoryMonitorViewModel())
+    }
 
     var body: some View {
         ScrollView {

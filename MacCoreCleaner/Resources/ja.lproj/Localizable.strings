@@ -34,7 +34,7 @@
 "set.lang.system" = "システム";
 "menu.about" = "Mac Coreについて";
 "menubar.open" = "Mac Coreを開く";
-"set.menuBarCaption" = "指標、順序、表示形式、更新間隔を設定できます。最大4項目を表示します。";
+"set.menuBarCaption" = "指標、順序、表示形式、更新間隔を設定できます。最大8項目を表示します。";
 "menubar.quit" = "Mac Coreを終了";
 "menubar.metric.cpu" = "CPU使用率";
 "menubar.metric.memory" = "メモリ使用率";

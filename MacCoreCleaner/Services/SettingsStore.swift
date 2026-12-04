@@ -27,6 +27,7 @@ enum AppearanceMode: String, CaseIterable, Identifiable {
 /// information that matters most on a crowded menu bar.
 enum MenuBarMetric: String, CaseIterable, Identifiable {
     case cpu
+    case gpu
     case memory
     case temperature
     case diskFree
@@ -41,6 +42,7 @@ enum MenuBarMetric: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .cpu: return tr("menubar.metric.cpu")
+        case .gpu: return tr("menubar.metric.gpu")
         case .memory: return tr("menubar.metric.memory")
         case .temperature: return tr("menubar.metric.temperature")
         case .diskFree: return tr("menubar.metric.diskFree")
@@ -55,6 +57,7 @@ enum MenuBarMetric: String, CaseIterable, Identifiable {
     var systemImage: String {
         switch self {
         case .cpu: return "cpu"
+        case .gpu: return "display"
         case .memory: return "memorychip"
         case .temperature: return "thermometer.medium"
         case .diskFree: return "externaldrive"
@@ -161,6 +164,10 @@ final class SettingsStore: ObservableObject {
     @Published var menuBarSensorID: String { didSet { defaults.set(menuBarSensorID, forKey: "menuBarSensorID") } }
     @Published var menuBarFontSize: Double { didSet { defaults.set(menuBarFontSize, forKey: "menuBarFontSize") } }
     @Published var menuBarExpandedDetails: Bool { didSet { defaults.set(menuBarExpandedDetails, forKey: "menuBarExpandedDetails") } }
+    @Published var menuBarWidgetStyle: MenuBarWidgetStyle {
+        didSet { defaults.set(menuBarWidgetStyle.rawValue, forKey: "menuBarWidgetStyle") }
+    }
+    @Published var menuBarColorByLoad: Bool { didSet { defaults.set(menuBarColorByLoad, forKey: "menuBarColorByLoad") } }
     /// Size threshold (MB) for "large" downloads.
     @Published var downloadsThresholdMB: Int { didSet { defaults.set(downloadsThresholdMB, forKey: Key.downloadsThresholdMB) } }
     /// Which sensor the Dashboard temperature card displays.
@@ -210,6 +217,8 @@ final class SettingsStore: ObservableObject {
         let storedSize = defaults.double(forKey: "menuBarFontSize")
         menuBarFontSize = [11.0, 12, 13].contains(storedSize) ? storedSize : 12
         menuBarExpandedDetails = defaults.object(forKey: "menuBarExpandedDetails") as? Bool ?? true
+        menuBarWidgetStyle = MenuBarWidgetStyle(rawValue: defaults.string(forKey: "menuBarWidgetStyle") ?? "") ?? .mini
+        menuBarColorByLoad = defaults.bool(forKey: "menuBarColorByLoad")
         downloadsThresholdMB = min(max(defaults.integer(forKey: Key.downloadsThresholdMB), 10), 5_000)
         temperatureSource = TemperatureSource(rawValue: defaults.string(forKey: Key.temperatureSource) ?? "") ?? .average
     }
@@ -220,13 +229,13 @@ final class SettingsStore: ObservableObject {
         (removalMode == .permanentDelete && advancedMode) ? .permanentDelete : .trash
     }
 
-    static let maxMenuBarMetrics = 4
+    static let maxMenuBarMetrics = 8
 
     var availableMenuBarMetrics: [MenuBarMetric] {
         MenuBarMetric.allCases.filter { !menuBarMetrics.contains($0) }
     }
 
-    /// Keeps at least one metric visible and caps the title at four readings so
+    /// Keeps at least one metric visible and caps the number of readings so
     /// Mac Core cannot consume an unreasonable amount of menu-bar space.
     func setMenuBarMetric(_ metric: MenuBarMetric, isEnabled: Bool) {
         if isEnabled {

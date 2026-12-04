@@ -34,7 +34,7 @@
 "set.lang.system" = "시스템";
 "menu.about" = "Mac Core 정보";
 "menubar.open" = "Mac Core 열기";
-"set.menuBarCaption" = "표시할 지표와 순서, 표시 형식과 갱신 주기를 원하는 대로 바꾸며, 최대 4개까지 표시할 수 있습니다.";
+"set.menuBarCaption" = "표시할 지표와 순서, 표시 형식과 갱신 주기를 원하는 대로 바꾸며, 최대 8개까지 표시할 수 있습니다.";
 "menubar.quit" = "Mac Core 종료";
 "menubar.metric.cpu" = "CPU 사용량";
 "menubar.metric.memory" = "메모리 사용량";

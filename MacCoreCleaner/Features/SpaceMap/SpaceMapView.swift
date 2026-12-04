@@ -114,8 +114,8 @@ final class SpaceMapViewModel: ObservableObject {
 struct SpaceMapView: View {
     @StateObject private var vm: SpaceMapViewModel
 
-    init(root: URL = SpaceMapService.defaultRoot) {
-        _vm = StateObject(wrappedValue: SpaceMapViewModel(root: root))
+    init(root: URL = SpaceMapService.defaultRoot, vm: SpaceMapViewModel? = nil) {
+        _vm = StateObject(wrappedValue: vm ?? SpaceMapViewModel(root: root))
     }
 
     var body: some View {
@@ -140,7 +140,6 @@ struct SpaceMapView: View {
             }
         }
         .task { vm.start() }
-        .onDisappear { if vm.isLoading { vm.cancel() } }
     }
 
     // MARK: Volume

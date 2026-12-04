@@ -7,6 +7,11 @@ struct HardwareMonitorView: View {
     private let automaticallyRefresh: Bool
     @State private var paused = false
 
+    private struct MonitorTaskKey: Equatable {
+        let metric: DashboardMetric
+        let paused: Bool
+    }
+
     init(metric: DashboardMetric, vm: HardwareMonitorViewModel? = nil, automaticallyRefresh: Bool = true) {
         self.metric = metric
         _vm = StateObject(wrappedValue: vm ?? HardwareMonitorViewModel())
@@ -20,7 +25,7 @@ struct HardwareMonitorView: View {
                     Text(tr(paused ? "telemetry.paused" : "telemetry.live")).font(.mcCaption)
                     Spacer()
                     if let updated = vm.updated {
-                        Text(updated, style: .time).font(.mcMono(11)).foregroundStyle(AppColor.secondaryText)
+                        Text(DateFormat.time(updated)).font(.mcMono(11)).foregroundStyle(AppColor.secondaryText)
                     }
                     Button(tr(paused ? "telemetry.resume" : "telemetry.pause")) { paused.toggle() }
                         .buttonStyle(.bordered)
@@ -34,9 +39,11 @@ struct HardwareMonitorView: View {
             }.padding(Theme.Spacing.outer)
         }
         .screenBackground()
-        .task(id: paused) {
+        .task(id: MonitorTaskKey(metric: metric, paused: paused)) {
             guard automaticallyRefresh, !paused else { return }
-            vm.resetBaseline()
+            if metric == .network {
+                vm.resetBaseline()
+            }
             while !Task.isCancelled {
                 await vm.refresh(metric)
                 try? await Task.sleep(nanoseconds: 2_500_000_000)
@@ -46,35 +53,35 @@ struct HardwareMonitorView: View {
 
     @ViewBuilder
     private var metricContent: some View {
-                switch metric {
-                case .temperature:
-                    HStack(spacing: 16) {
-                        summary(tr("temp.src.average"), TelemetryFormat.number(vm.temperature.average, unit: "°C"))
-                        summary(tr("sensor.name"), "\(vm.temperature.sensorCount)")
-                        summary(tr("temp.src.max"), TelemetryFormat.number(vm.temperature.maxValue, unit: "°C"))
-                    }
-                    SensorInspector(snapshot: vm.temperature, ranges: vm.ranges).card()
-                    historyCard(title: tr("temp.src.max"), points: vm.history, unit: "°C")
-                case .battery:
-                    BatteryInspector(battery: vm.battery).card()
-                    if vm.battery.isPresent {
-                        HStack(alignment: .top, spacing: 16) {
-                            historyCard(title: tr("power.batteryWatts"), points: vm.history, unit: "W")
-                            historyCard(title: tr("power.system"), points: vm.secondaryHistory, unit: "W")
-                        }
-                    }
-                case .network:
-                    HStack(spacing: 16) {
-                        summary(tr("detail.downSpeed"), ByteFormat.networkRate(vm.network.downBytesPerSec))
-                        summary(tr("detail.upSpeed"), ByteFormat.networkRate(vm.network.upBytesPerSec))
-                    }
-                    NetworkInspector(snapshot: vm.network).card()
-                    HStack(alignment: .top, spacing: 16) {
-                        historyCard(title: tr("detail.downSpeed"), points: vm.history, unit: "MB/s", divisor: 1_000_000)
-                        historyCard(title: tr("detail.upSpeed"), points: vm.secondaryHistory, unit: "MB/s", divisor: 1_000_000)
-                    }
-                default: EmptyView()
+        switch metric {
+        case .temperature:
+            HStack(spacing: 16) {
+                summary(tr("temp.src.average"), TelemetryFormat.number(vm.temperature.average, unit: "°C"))
+                summary(tr("sensor.name"), "\(vm.temperature.sensorCount)")
+                summary(tr("temp.src.max"), TelemetryFormat.number(vm.temperature.maxValue, unit: "°C"))
+            }
+            SensorInspector(snapshot: vm.temperature, ranges: vm.ranges).card()
+            historyCard(title: tr("temp.src.max"), points: vm.history(for: .temperature), unit: "°C")
+        case .battery:
+            BatteryInspector(battery: vm.battery).card()
+            if vm.battery.isPresent {
+                HStack(alignment: .top, spacing: 16) {
+                    historyCard(title: tr("power.batteryWatts"), points: vm.history(for: .battery), unit: "W")
+                    historyCard(title: tr("power.system"), points: vm.secondaryHistory(for: .battery), unit: "W")
                 }
+            }
+        case .network:
+            HStack(spacing: 16) {
+                summary(tr("detail.downSpeed"), ByteFormat.networkRate(vm.network.downBytesPerSec))
+                summary(tr("detail.upSpeed"), ByteFormat.networkRate(vm.network.upBytesPerSec))
+            }
+            NetworkInspector(snapshot: vm.network).card()
+            HStack(alignment: .top, spacing: 16) {
+                historyCard(title: tr("detail.downSpeed"), points: vm.history(for: .network), unit: "MB/s", divisor: 1_000_000)
+                historyCard(title: tr("detail.upSpeed"), points: vm.secondaryHistory(for: .network), unit: "MB/s", divisor: 1_000_000)
+            }
+        default: EmptyView()
+        }
     }
 
     private func summary(_ title: String, _ value: String) -> some View {

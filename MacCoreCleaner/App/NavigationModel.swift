@@ -4,6 +4,9 @@ import SwiftUI
 /// navigate to another section.
 @MainActor
 final class NavigationModel: ObservableObject {
+    /// One instance for the window and the menu-bar popups, so a popup can open a screen.
+    static let shared = NavigationModel()
+
     @Published var selection: NavItem? = NavigationModel.initialSelection
 
     private static var initialSelection: NavItem {

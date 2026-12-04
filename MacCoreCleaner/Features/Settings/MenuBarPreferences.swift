@@ -17,18 +17,39 @@ struct MenuBarPreferences: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(tr("menubar.preview")).font(.mcCaption).foregroundStyle(AppColor.secondaryText)
                 ScrollView(.horizontal, showsIndicators: false) {
-                    Text(MenuBarTitleFormatter.title(snapshot: MenuBarTitleFormatter.example, settings: settings))
-                        .font(.system(size: settings.menuBarFontSize, weight: .medium, design: .monospaced))
-                        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                    Group {
+                        if settings.menuBarWidgetStyle == .text {
+                            Text(MenuBarTitleFormatter.title(snapshot: MenuBarTitleFormatter.example, settings: settings))
+                                .font(.system(size: settings.menuBarFontSize, weight: .medium, design: .monospaced))
+                        } else {
+                            MenuBarWidgetPreview(
+                                widgets: MenuBarWidgetBuilder.widgets(snapshot: MenuBarTitleFormatter.widgetExample, settings: settings),
+                                colorByLoad: settings.menuBarColorByLoad
+                            )
+                        }
+                    }
+                    .padding(12).frame(maxWidth: .infinity, alignment: .leading)
                 }.background(AppColor.background, in: RoundedRectangle(cornerRadius: 6))
             }
 
-            Picker(tr("menubar.displayStyle"), selection: $settings.menuBarDisplayStyle) {
-                ForEach(MenuBarDisplayStyle.allCases) { style in
+            Picker(tr("menubar.widgetStyle"), selection: $settings.menuBarWidgetStyle) {
+                ForEach(MenuBarWidgetStyle.allCases) { style in
                     Text(style.title).tag(style)
                 }
             }
             .pickerStyle(.segmented)
+
+            if settings.menuBarWidgetStyle == .text {
+                Picker(tr("menubar.displayStyle"), selection: $settings.menuBarDisplayStyle) {
+                    ForEach(MenuBarDisplayStyle.allCases) { style in
+                        Text(style.title).tag(style)
+                    }
+                }
+                .pickerStyle(.segmented)
+            } else {
+                Toggle(tr("menubar.colorByLoad"), isOn: $settings.menuBarColorByLoad)
+                Text(tr("menubar.widgetNote")).font(.mcCaption).foregroundStyle(AppColor.secondaryText)
+            }
 
             Picker(tr("menubar.refreshRate"), selection: $settings.menuBarRefreshRate) {
                 ForEach(MenuBarRefreshRate.allCases) { rate in

@@ -34,7 +34,7 @@
 "set.lang.system" = "Système";
 "menu.about" = "À propos de Mac Core";
 "menubar.open" = "Ouvrir Mac Core";
-"set.menuBarCaption" = "Choisissez les mesures, leur ordre, le style et l’intervalle. Quatre maximum.";
+"set.menuBarCaption" = "Choisissez les mesures, leur ordre, le style et l’intervalle. Huit maximum.";
 "menubar.quit" = "Quitter Mac Core";
 "menubar.metric.cpu" = "Utilisation CPU";
 "menubar.metric.memory" = "Utilisation mémoire";

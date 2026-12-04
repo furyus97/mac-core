@@ -5,13 +5,15 @@ import AppKit
 /// each with an "uninstall" action that opens a review of the app plus its
 /// leftover support files before moving everything to the Trash.
 struct ApplicationsView: View {
-    @StateObject private var vm = ApplicationsViewModel()
+    @StateObject private var vm: ApplicationsViewModel
+
+    init(vm: ApplicationsViewModel? = nil) {
+        _vm = StateObject(wrappedValue: vm ?? ApplicationsViewModel())
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
-                header
-
                 if let outcome = vm.lastOutcome {
                     CleanOutcomeBanner(outcome: outcome)
                 }
@@ -47,21 +49,7 @@ struct ApplicationsView: View {
         }
     }
 
-    // MARK: - Header
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-            Text(tr("apps.subtitle"))
-                .font(.mcBody)
-                .foregroundStyle(AppColor.secondaryText)
-            if !vm.apps.isEmpty {
-                Text(tr("apps.count", vm.apps.count))
-                    .font(.mcCaption)
-                    .foregroundStyle(AppColor.secondaryText)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
+    // MARK: - Search & Filter
 
     private var searchField: some View {
         HStack(spacing: Theme.Spacing.sm) {
@@ -69,6 +57,12 @@ struct ApplicationsView: View {
                 .foregroundStyle(AppColor.secondaryText)
             TextField(tr("apps.searchPlaceholder"), text: $vm.searchText)
                 .textFieldStyle(.roundedBorder)
+            if !vm.apps.isEmpty {
+                Text(tr("apps.count", vm.filteredApps.count))
+                    .font(.mcCaption.monospacedDigit())
+                    .foregroundStyle(AppColor.secondaryText)
+                    .padding(.horizontal, 4)
+            }
             Picker("", selection: $vm.filter) {
                 Text(tr("apps.filter.all")).tag(ApplicationsViewModel.Filter.all)
                 Text(tr("apps.filter.unused", vm.unusedCount)).tag(ApplicationsViewModel.Filter.unused)
@@ -99,7 +93,7 @@ struct ApplicationsView: View {
                 message: tr("apps.empty.message")
             )
         } else {
-            VStack(spacing: Theme.Spacing.sm) {
+            LazyVStack(spacing: Theme.Spacing.sm) {
                 ForEach(vm.filteredApps) { app in
                     appRow(app)
                 }
@@ -153,6 +147,15 @@ struct ApplicationsView: View {
             }
             .frame(width: 160, alignment: .trailing)
 
+            Button {
+                FinderHelper.reveal(app.bundleURL)
+            } label: {
+                Image(systemName: "magnifyingglass")
+            }
+            .buttonStyle(.borderless)
+            .help(tr("common.showInFinder"))
+            .accessibilityLabel(tr("common.showInFinder"))
+
             Button(role: .destructive) {
                 vm.openReview(app)
             } label: {
@@ -165,6 +168,9 @@ struct ApplicationsView: View {
         }
         .padding(.vertical, Theme.Spacing.xs)
         .padding(.horizontal, Theme.Spacing.sm)
+        .contextMenu {
+            Button(tr("common.showInFinder")) { FinderHelper.reveal(app.bundleURL) }
+        }
     }
 
     // MARK: - Review sheet

@@ -3,36 +3,52 @@ import SwiftUI
 /// The one-click Smart Scan screen — CleanMyMac-style. Scans every cleaner,
 /// auto-selects only Safe items, and cleans each group with its safety scope.
 struct SmartScanView: View {
-    @StateObject private var vm = SmartScanViewModel()
+    @StateObject private var vm: SmartScanViewModel
+
+    init(vm: SmartScanViewModel? = nil) {
+        _vm = StateObject(wrappedValue: vm ?? SmartScanViewModel())
+    }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
-                hero
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
+                    hero(proxy: proxy)
 
-                if let outcome = vm.lastOutcome {
-                    CleanOutcomeBanner(outcome: outcome)
-                }
+                    if let outcome = vm.lastOutcome {
+                        CleanOutcomeBanner(outcome: outcome)
+                    }
 
-                if vm.hasScanned && !vm.isScanning {
-                    if vm.groups.isEmpty {
-                        EmptyStateView(systemImage: "checkmark.seal.fill",
-                                       title: tr("smart.empty.title"), message: tr("smart.empty.message"))
-                    } else {
-                        Text(tr("smart.autoNote"))
-                            .font(.mcCaption).foregroundStyle(AppColor.secondaryText)
-                        ForEach(vm.groups) { group in
-                            groupCard(group)
+                    if vm.hasScanned && !vm.isScanning {
+                        if vm.groups.isEmpty {
+                            EmptyStateView(systemImage: "checkmark.seal.fill",
+                                           title: tr("smart.empty.title"), message: tr("smart.empty.message"))
+                        } else {
+                            Text(tr("smart.autoNote"))
+                                .font(.mcCaption).foregroundStyle(AppColor.secondaryText)
+                            ForEach(vm.groups) { group in
+                                groupCard(group)
+                                    .id(group.id)
+                            }
                         }
                     }
                 }
+                .padding(Theme.Spacing.outer)
             }
-            .padding(Theme.Spacing.outer)
         }
         .screenBackground()
         .navigationTitle(tr("nav.smartScan"))
-        .task { if !vm.hasScanned { vm.scan() } }
-        .onDisappear { if vm.isScanning { vm.cancelScan() } }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                if vm.isScanning {
+                    Button(role: .cancel) { vm.cancelScan() } label: { Label(tr("common.stop"), systemImage: "stop.fill") }
+                } else {
+                    Button { vm.scan() } label: { Label(tr("smart.rescan"), systemImage: "arrow.clockwise") }
+                        .disabled(vm.isCleaning)
+                }
+            }
+        }
+        .task { if !vm.hasScanned && !vm.isScanning { vm.scan() } }
         .sheet(isPresented: $vm.showConfirm) {
             ConfirmCleanSheet(items: vm.pendingItems, mode: $vm.mode, allowPermanent: false,
                               onConfirm: { Task { await vm.performClean() } },
@@ -42,7 +58,7 @@ struct SmartScanView: View {
 
     // MARK: Hero
 
-    private var hero: some View {
+    private func hero(proxy: ScrollViewProxy) -> some View {
         VStack(spacing: Theme.Spacing.lg) {
             if vm.isScanning {
                 ScanOrb(fraction: vm.scanFraction)
@@ -56,11 +72,16 @@ struct SmartScanView: View {
                     .foregroundStyle(AppGradient.brandDiagonal)
                     .contentTransition(.numericText())
                 Text(tr("smart.selectedSummary", vm.selectedCount, ByteFormat.string(fromBytes: vm.selectedBytes)))
-                    .font(.mcCaption).foregroundStyle(AppColor.secondaryText)
-                if !vm.groups.isEmpty { categoryChips }
+                    .font(.mcBodyMedium).foregroundStyle(AppColor.primary)
+                if !vm.groups.isEmpty { categoryChips(proxy: proxy) }
                 HStack(spacing: Theme.Spacing.md) {
                     Button { vm.startClean() } label: {
-                        Label(tr("common.clean"), systemImage: "sparkles")
+                        HStack(spacing: 8) {
+                            Image(systemName: "sparkles")
+                            Text(vm.selectedBytes > 0
+                                 ? "\(tr("common.clean")) (\(ByteFormat.string(fromBytes: vm.selectedBytes)))"
+                                 : tr("common.clean"))
+                        }
                     }
                     .buttonStyle(.primaryGradient)
                     .disabled(vm.selectedCount == 0 || vm.isCleaning)
@@ -84,16 +105,26 @@ struct SmartScanView: View {
         .card(padding: Theme.Spacing.outer, elevated: true)
     }
 
-    private var categoryChips: some View {
+    private func categoryChips(proxy: ScrollViewProxy) -> some View {
         HStack(spacing: 8) {
             ForEach(vm.groups.prefix(5)) { group in
-                HStack(spacing: 6) {
-                    Image(systemName: group.icon).font(.system(size: 10, weight: .bold)).foregroundStyle(group.tint)
-                    Text(tr(group.titleKey)).font(.system(size: 11, weight: .medium)).lineLimit(1)
-                    Text(ByteFormat.string(fromBytes: group.totalBytes)).font(.mcMono(10)).foregroundStyle(AppColor.secondaryText)
+                Button {
+                    if let binding = vm.binding(for: group.id) {
+                        binding.wrappedValue.isExpanded = true
+                    }
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        proxy.scrollTo(group.id, anchor: .top)
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: group.icon).font(.system(size: 10, weight: .bold)).foregroundStyle(group.tint)
+                        Text(tr(group.titleKey)).font(.system(size: 11, weight: .medium)).foregroundStyle(AppColor.primaryText).lineLimit(1)
+                        Text(ByteFormat.string(fromBytes: group.totalBytes)).font(.mcMono(10)).foregroundStyle(AppColor.secondaryText)
+                    }
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(Capsule().fill(group.tint.opacity(0.12)))
                 }
-                .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(Capsule().fill(group.tint.opacity(0.10)))
+                .buttonStyle(.plain)
             }
         }
     }
@@ -162,12 +193,34 @@ struct SmartScanView: View {
                     Text(d).font(.mcMicro).foregroundStyle(AppColor.secondaryText)
                 }
             }
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if entry.wrappedValue.isEnabled {
+                    entry.wrappedValue.isSelected.toggle()
+                }
+            }
             Spacer(minLength: Theme.Spacing.sm)
             Text(entry.wrappedValue.formattedSize).font(.mcMono(12)).foregroundStyle(AppColor.secondaryText)
             SafetyBadge(level: entry.wrappedValue.safety, compact: true)
+            if let firstURL = entry.wrappedValue.urls.first {
+                Button {
+                    FinderHelper.reveal(firstURL)
+                } label: {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 11))
+                }
+                .buttonStyle(.borderless)
+                .help(tr("common.showInFinder"))
+                .accessibilityLabel(tr("common.showInFinder"))
+            }
         }
         .padding(.vertical, 5)
         .opacity(entry.wrappedValue.isEnabled ? 1 : 0.55)
+        .contextMenu {
+            if let firstURL = entry.wrappedValue.urls.first {
+                Button(tr("common.showInFinder")) { FinderHelper.reveal(firstURL) }
+            }
+        }
     }
 }
 

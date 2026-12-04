@@ -6,7 +6,11 @@ import Charts
 /// most CPU, with a confirm-gated terminate action available only in the
 /// danger zone. Refreshes on a live 1.5s loop.
 struct CPUMonitorView: View {
-    @StateObject private var vm = CPUMonitorViewModel()
+    @StateObject private var vm: CPUMonitorViewModel
+
+    init(vm: CPUMonitorViewModel? = nil) {
+        _vm = StateObject(wrappedValue: vm ?? CPUMonitorViewModel())
+    }
 
     var body: some View {
         ScrollView {

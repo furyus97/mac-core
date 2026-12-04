@@ -74,6 +74,15 @@ struct ConfirmCleanSheet: View {
                                 }
                                 Spacer()
                                 Text(item.formattedSize).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                                Button {
+                                    FinderHelper.reveal(item.url)
+                                } label: {
+                                    Image(systemName: "magnifyingglass")
+                                        .font(.caption)
+                                }
+                                .buttonStyle(.borderless)
+                                .help(tr("common.showInFinder"))
+                                .accessibilityLabel(tr("common.showInFinder"))
                             }
                         }
                     }

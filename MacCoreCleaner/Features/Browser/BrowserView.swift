@@ -5,44 +5,36 @@ import SwiftUI
 /// explains that clearing cookies/history/login can sign you out — only cache is
 /// selected by default. A sticky bottom bar runs the review-then-confirm flow.
 struct BrowserView: View {
-    @StateObject private var vm = BrowserViewModel()
+    @StateObject private var vm: BrowserViewModel
+
+    init(vm: BrowserViewModel? = nil) {
+        _vm = StateObject(wrappedValue: vm ?? BrowserViewModel())
+    }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
-                    Text(tr("browser.subtitle"))
-                        .font(.mcBody)
-                        .foregroundStyle(AppColor.secondaryText)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
+                InfoBanner(kind: .warning, message: tr("browser.warning"))
 
-                    InfoBanner(kind: .warning, message: tr("browser.warning"))
-
-                    if !vm.runningBrowsers.isEmpty {
-                        InfoBanner(
-                            kind: .warning,
-                            message: tr(
-                                "browser.running",
-                                vm.runningBrowsers.map(\.displayName).sorted().joined(separator: ", ")
-                            ),
-                            actionTitle: tr("common.refresh"),
-                            action: { vm.refreshRunningBrowsers() }
-                        )
-                    }
-
-                    if let outcome = vm.lastOutcome {
-                        CleanOutcomeBanner(outcome: outcome)
-                    }
-
-                    content
+                if !vm.runningBrowsers.isEmpty {
+                    InfoBanner(
+                        kind: .warning,
+                        message: tr(
+                            "browser.running",
+                            vm.runningBrowsers.map(\.displayName).sorted().joined(separator: ", ")
+                        ),
+                        actionTitle: tr("common.refresh"),
+                        action: { vm.refreshRunningBrowsers() }
+                    )
                 }
-                .padding(Theme.Spacing.outer)
-                // Leave room for the sticky bar so it never covers the last card.
-                .padding(.bottom, vm.selected.isEmpty ? 0 : 96)
-            }
 
-            if !vm.selected.isEmpty {
-                stickyBar
+                if let outcome = vm.lastOutcome {
+                    CleanOutcomeBanner(outcome: outcome)
+                }
+
+                content
             }
+            .padding(Theme.Spacing.outer)
         }
         .screenBackground()
         .navigationTitle(tr("nav.browser"))
@@ -54,6 +46,7 @@ struct BrowserView: View {
                 .disabled(vm.isLoading || vm.isCleaning)
             }
         }
+        .safeAreaInset(edge: .bottom) { stickyBar }
         .task { if vm.browsers.isEmpty { await vm.load() } }
         .sheet(isPresented: $vm.showConfirm) {
             ConfirmCleanSheet(
@@ -139,28 +132,30 @@ struct BrowserView: View {
 
     // MARK: Sticky bottom bar
 
+    @ViewBuilder
     private var stickyBar: some View {
-        HStack(spacing: Theme.Spacing.md) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(tr("browser.selectedSize")).eyebrow()
-                Text(ByteFormat.string(fromBytes: vm.selectedBytes))
-                    .font(.mcMetric(22))
-                    .foregroundStyle(AppColor.primaryText)
-                    .contentTransition(.numericText())
+        if !vm.selected.isEmpty {
+            HStack(spacing: Theme.Spacing.md) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(tr("browser.selectedSize")).eyebrow()
+                    Text(ByteFormat.string(fromBytes: vm.selectedBytes))
+                        .font(.mcMetric(22))
+                        .foregroundStyle(AppColor.primaryText)
+                        .contentTransition(.numericText())
+                }
+                Spacer()
+                Button { vm.startClean() } label: {
+                    Label(tr("browser.clean"), systemImage: "trash")
+                }
+                .buttonStyle(.primaryGradient)
+                .tint(AppColor.primary)
+                .disabled(vm.selected.isEmpty || !vm.selectedRunningBrowsers.isEmpty || vm.isCleaning)
+                .keyboardShortcut(.defaultAction)
             }
-            Spacer()
-            Button { vm.startClean() } label: {
-                Label(tr("browser.clean"), systemImage: "trash")
-            }
-            .buttonStyle(.primaryGradient)
-            .tint(AppColor.primary)
-            .controlSize(.large)
-            .disabled(vm.selected.isEmpty || !vm.selectedRunningBrowsers.isEmpty || vm.isCleaning)
+            .padding(.horizontal, Theme.Spacing.outer)
+            .padding(.vertical, Theme.Spacing.md)
+            .background(.bar)
         }
-        .padding(.horizontal, Theme.Spacing.outer)
-        .padding(.vertical, Theme.Spacing.md)
-        .glassCard(padding: Theme.Spacing.md)
-        .padding(Theme.Spacing.outer)
     }
 }
 

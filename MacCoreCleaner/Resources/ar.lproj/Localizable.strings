@@ -34,7 +34,7 @@
 "set.lang.system" = "النظام";
 "menu.about" = "حول Mac Core";
 "menubar.open" = "فتح Mac Core";
-"set.menuBarCaption" = "اختر المؤشرات وترتيبها ونمطها وفترة تحديثها. يمكن عرض أربعة مؤشرات.";
+"set.menuBarCaption" = "اختر المؤشرات وترتيبها ونمطها وفترة تحديثها. يمكن عرض ثمانية مؤشرات.";
 "menubar.quit" = "إنهاء Mac Core";
 "menubar.metric.cpu" = "استخدام CPU";
 "menubar.metric.memory" = "استخدام الذاكرة";

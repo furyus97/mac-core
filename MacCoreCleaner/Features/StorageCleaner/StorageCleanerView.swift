@@ -3,8 +3,14 @@ import SwiftUI
 /// The Storage screen: a large "Recoverable Space" headline and category cards.
 /// Each category is opened with "Review" before anything is removed.
 struct StorageCleanerView: View {
-    @StateObject private var vm = StorageCleanerViewModel()
+    @StateObject private var vm: StorageCleanerViewModel
+    @StateObject private var systemDataVM: SystemDataViewModel
     @EnvironmentObject private var permissions: PermissionManager
+
+    init(vm: StorageCleanerViewModel? = nil, systemDataVM: SystemDataViewModel? = nil) {
+        _vm = StateObject(wrappedValue: vm ?? StorageCleanerViewModel())
+        _systemDataVM = StateObject(wrappedValue: systemDataVM ?? SystemDataViewModel())
+    }
 
     private let columns = [GridItem(.adaptive(minimum: 360), spacing: Theme.Spacing.gridGap)]
 
@@ -13,7 +19,7 @@ struct StorageCleanerView: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
                 recoverableHero
 
-                SystemDataSection(onCleaned: { vm.scan() })
+                SystemDataSection(vm: systemDataVM, onCleaned: { vm.scan() })
                     .disabled(vm.isCleaning)
 
                 if permissions.downloads == .denied {
@@ -51,8 +57,7 @@ struct StorageCleanerView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) { scanButton }
         }
-        .task { if !vm.hasScanned { vm.scan() } }
-        .onDisappear { if vm.isScanning { vm.cancelScan() } }
+        .task { if !vm.hasScanned && !vm.isScanning { vm.scan() } }
         .onChange(of: vm.isScanning) { wasScanning, isScanning in
             if wasScanning && !isScanning { permissions.refreshDownloads() }
         }

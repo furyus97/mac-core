@@ -6,7 +6,7 @@ struct MacCoreCleanerApp: App {
     @StateObject private var settings = AppServices.shared.settings
     @StateObject private var permissions = AppServices.shared.permissions
     @StateObject private var localization = LocalizationManager.shared
-    @StateObject private var nav = NavigationModel()
+    @StateObject private var nav = NavigationModel.shared
     // Owns the live menu-bar status item (NSStatusItem), gated by the setting.
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
@@ -23,7 +23,7 @@ struct MacCoreCleanerApp: App {
                 .environment(\.layoutDirection, localization.layoutDirection)
         }
         .windowResizability(.contentMinSize)
-        .windowToolbarStyle(.unified(showsTitle: true))
+        .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
             CommandGroup(replacing: .appInfo) {
                 Button(tr("menu.about")) {

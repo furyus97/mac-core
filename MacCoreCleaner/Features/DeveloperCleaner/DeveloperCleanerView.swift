@@ -4,7 +4,11 @@ import SwiftUI
 /// Homebrew, Gradle) plus a display-only Docker card. Same review-before-remove
 /// flow as Storage.
 struct DeveloperCleanerView: View {
-    @StateObject private var vm = DeveloperCleanerViewModel()
+    @StateObject private var vm: DeveloperCleanerViewModel
+
+    init(vm: DeveloperCleanerViewModel? = nil) {
+        _vm = StateObject(wrappedValue: vm ?? DeveloperCleanerViewModel())
+    }
 
     private let columns = [GridItem(.adaptive(minimum: 300), spacing: Theme.Spacing.gridGap)]
 
@@ -51,8 +55,7 @@ struct DeveloperCleanerView: View {
                 }
             }
         }
-        .task { if !vm.hasScanned { vm.scan() } }
-        .onDisappear { if vm.isScanning { vm.cancelScan() } }
+        .task { if !vm.hasScanned && !vm.isScanning { vm.scan() } }
         .sheet(item: $vm.reviewing) { _ in
             if let binding = vm.reviewBinding() {
                 CategoryReviewSheet(

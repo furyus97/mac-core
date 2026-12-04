@@ -6,10 +6,12 @@ import SwiftUI
 struct DashboardView: View {
     @StateObject private var vm: DashboardViewModel
     private let automaticallyRefresh: Bool
+    var onSelectSpaceNode: ((SpaceNode) -> Void)? = nil
 
-    init(vm: DashboardViewModel? = nil, automaticallyRefresh: Bool = true) {
+    init(vm: DashboardViewModel? = nil, automaticallyRefresh: Bool = true, onSelectSpaceNode: ((SpaceNode) -> Void)? = nil) {
         _vm = StateObject(wrappedValue: vm ?? DashboardViewModel())
         self.automaticallyRefresh = automaticallyRefresh
+        self.onSelectSpaceNode = onSelectSpaceNode
     }
     @EnvironmentObject private var settings: SettingsStore
     @EnvironmentObject private var nav: NavigationModel
@@ -40,7 +42,7 @@ struct DashboardView: View {
         .navigationTitle(tr("nav.dashboard"))
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button { Task { await vm.quickScan() } } label: {
+                Button { Task { await vm.quickScan(); await vm.loadOverview(force: true) } } label: {
                     Image(systemName: "arrow.clockwise")
                 }
                 .help(tr("common.refresh"))
@@ -49,10 +51,12 @@ struct DashboardView: View {
         }
         .task {
             guard automaticallyRefresh else { return }
-            if settings.autoScanOnLaunch {
-                await vm.quickScan()
-            } else {
-                await vm.refresh()
+            if vm.lastUpdated == nil {
+                if settings.autoScanOnLaunch {
+                    await vm.quickScan()
+                } else {
+                    await vm.refresh()
+                }
             }
             Task { await vm.loadOverview() }
             while !Task.isCancelled {
@@ -185,8 +189,11 @@ struct DashboardView: View {
                 VStack(spacing: 10) { ProgressView().controlSize(.small); Text(tr("common.scanning")).font(.mcCaption).foregroundStyle(AppColor.secondaryText) }
                     .frame(maxWidth: .infinity, minHeight: 240)
             } else {
-                SpaceBubbleChart(nodes: vm.spaceNodes, onSelect: { _ in nav.selection = .spaceMap })
-                    .frame(minHeight: 240)
+                SpaceBubbleChart(nodes: vm.spaceNodes, onSelect: { node in
+                    onSelectSpaceNode?(node)
+                    nav.selection = .spaceMap
+                })
+                .frame(minHeight: 240)
             }
             Text(tr("home.diskSummary", ByteFormat.string(fromBytes: vm.disk.freeBytes), ByteFormat.string(fromBytes: vm.disk.totalBytes)))
                 .font(.mcMono(10)).foregroundStyle(AppColor.secondaryText)

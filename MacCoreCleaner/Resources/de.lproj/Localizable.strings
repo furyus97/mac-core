@@ -34,7 +34,7 @@
 "set.lang.system" = "System";
 "menu.about" = "Über Mac Core";
 "menubar.open" = "Mac Core öffnen";
-"set.menuBarCaption" = "Messwerte, Reihenfolge, Stil und Intervall wählen. Bis zu vier Anzeigen.";
+"set.menuBarCaption" = "Messwerte, Reihenfolge, Stil und Intervall wählen. Bis zu acht Anzeigen.";
 "menubar.quit" = "Mac Core beenden";
 "menubar.metric.cpu" = "CPU-Auslastung";
 "menubar.metric.memory" = "Speicherauslastung";

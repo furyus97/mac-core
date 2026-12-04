@@ -5,7 +5,11 @@ import SwiftUI
 /// last-accessed hint), and moves the selected files to the Trash after an explicit
 /// confirmation. A sticky bottom bar summarizes the current selection.
 struct LargeFilesView: View {
-    @StateObject private var vm = LargeFilesViewModel()
+    @StateObject private var vm: LargeFilesViewModel
+
+    init(vm: LargeFilesViewModel? = nil) {
+        _vm = StateObject(wrappedValue: vm ?? LargeFilesViewModel())
+    }
 
     /// Files at or above this size are flagged with the "1GB+" badge / red size.
     private static let bigFileThreshold: Int64 = 1_000_000_000
@@ -45,8 +49,7 @@ struct LargeFilesView: View {
             ToolbarItem(placement: .primaryAction) { scanButton }
         }
         .safeAreaInset(edge: .bottom) { bottomBar }
-        .task { if !vm.hasScanned { vm.scan() } }
-        .onDisappear { if vm.isScanning { vm.cancelScan() } }
+        .task { if !vm.hasScanned && !vm.isScanning { vm.scan() } }
         .sheet(isPresented: $vm.showConfirm) {
             ConfirmCleanSheet(
                 items: vm.pendingItems,
@@ -113,7 +116,7 @@ struct LargeFilesView: View {
     private var fileList: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.md) {
             SectionTitle(tr("large.found", vm.totalCount, ByteFormat.string(fromBytes: vm.totalBytes)))
-            VStack(spacing: 0) {
+            LazyVStack(spacing: 0) {
                 ForEach($vm.files) { $item in
                     VStack(alignment: .leading, spacing: 2) {
                         CleanableItemRow(item: $item)
@@ -152,7 +155,7 @@ struct LargeFilesView: View {
         if vm.hasScanned && !vm.files.isEmpty {
             HStack(spacing: Theme.Spacing.md) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(tr("large.found", vm.selectedCount, ByteFormat.string(fromBytes: vm.selectedBytes)))
+                    Text(tr("dup.selected", vm.selectedCount, ByteFormat.string(fromBytes: vm.selectedBytes)))
                         .font(.mcBody.weight(.medium))
                         .foregroundStyle(AppColor.primaryText)
                 }

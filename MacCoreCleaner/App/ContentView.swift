@@ -11,6 +11,24 @@ struct ContentView: View {
     // `.id` rebuilds the detail subtree so every string refreshes live.
     @EnvironmentObject private var localization: LocalizationManager
 
+    // Persistent session view-models so switching sidebar tabs never discards
+    // completed scans, selections, drill-down paths, or rolling chart history.
+    @StateObject private var dashboardStore = DashboardViewModel()
+    @StateObject private var smartScanStore = SmartScanViewModel()
+    @StateObject private var storageStore = StorageCleanerViewModel()
+    @StateObject private var systemDataStore = SystemDataViewModel()
+    @StateObject private var developerStore = DeveloperCleanerViewModel()
+    @StateObject private var applicationsStore = ApplicationsViewModel()
+    @StateObject private var largeFilesStore = LargeFilesViewModel()
+    @StateObject private var browserStore = BrowserViewModel()
+    @StateObject private var speedStore = SpeedViewModel()
+    @StateObject private var protectionStore = ProtectionViewModel()
+    @StateObject private var spaceMapStore = SpaceMapViewModel()
+    @StateObject private var duplicatesStore = DuplicatesViewModel()
+    @StateObject private var hardwareStore = HardwareMonitorViewModel()
+    @StateObject private var memoryStore = MemoryMonitorViewModel()
+    @StateObject private var cpuStore = CPUMonitorViewModel()
+
     var body: some View {
         NavigationSplitView {
             sidebar
@@ -135,23 +153,50 @@ struct ContentView: View {
     @ViewBuilder
     private func detail(for item: NavItem) -> some View {
         switch item {
-        case .dashboard: DashboardView(vm: dashboardModel, automaticallyRefresh: automaticallyRefresh)
-        case .smartScan: SmartScanView()
-        case .storage: StorageCleanerView()
-        case .memory: MemoryMonitorView()
-        case .cpu: CPUMonitorView()
-        case .temperature: HardwareMonitorView(metric: .temperature, vm: hardwareModel, automaticallyRefresh: automaticallyRefresh)
-        case .battery: HardwareMonitorView(metric: .battery, vm: hardwareModel, automaticallyRefresh: automaticallyRefresh)
-        case .network: HardwareMonitorView(metric: .network, vm: hardwareModel, automaticallyRefresh: automaticallyRefresh)
-        case .developer: DeveloperCleanerView()
-        case .applications: ApplicationsView()
-        case .largeFiles: LargeFilesView()
-        case .browser: BrowserView()
-        case .speed: SpeedView()
-        case .protection: ProtectionView()
-        case .spaceMap: SpaceMapView()
-        case .duplicates: DuplicatesView()
-        case .settings: SettingsView()
+        case .dashboard:
+            DashboardView(
+                vm: dashboardModel ?? dashboardStore,
+                automaticallyRefresh: automaticallyRefresh,
+                onSelectSpaceNode: { node in
+                    if node.isDirectory {
+                        spaceMapStore.open(node)
+                    } else {
+                        FinderHelper.reveal(node.url)
+                    }
+                }
+            )
+        case .smartScan:
+            SmartScanView(vm: smartScanStore)
+        case .storage:
+            StorageCleanerView(vm: storageStore, systemDataVM: systemDataStore)
+        case .memory:
+            MemoryMonitorView(vm: memoryStore)
+        case .cpu:
+            CPUMonitorView(vm: cpuStore)
+        case .temperature:
+            HardwareMonitorView(metric: .temperature, vm: hardwareModel ?? hardwareStore, automaticallyRefresh: automaticallyRefresh)
+        case .battery:
+            HardwareMonitorView(metric: .battery, vm: hardwareModel ?? hardwareStore, automaticallyRefresh: automaticallyRefresh)
+        case .network:
+            HardwareMonitorView(metric: .network, vm: hardwareModel ?? hardwareStore, automaticallyRefresh: automaticallyRefresh)
+        case .developer:
+            DeveloperCleanerView(vm: developerStore)
+        case .applications:
+            ApplicationsView(vm: applicationsStore)
+        case .largeFiles:
+            LargeFilesView(vm: largeFilesStore)
+        case .browser:
+            BrowserView(vm: browserStore)
+        case .speed:
+            SpeedView(vm: speedStore)
+        case .protection:
+            ProtectionView(vm: protectionStore)
+        case .spaceMap:
+            SpaceMapView(vm: spaceMapStore)
+        case .duplicates:
+            DuplicatesView(vm: duplicatesStore)
+        case .settings:
+            SettingsView()
         }
     }
 }

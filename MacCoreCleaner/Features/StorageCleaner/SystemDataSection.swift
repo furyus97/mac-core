@@ -45,7 +45,6 @@ struct SystemDataSection: View {
                 .font(.mcCaption)
         }
         .card(padding: 24)
-        .onDisappear { vm.cancelAnalysis() }
         .onChange(of: vm.isCleaning) { old, new in if old && !new { onCleaned() } }
         .sheet(item: $vm.reviewing) { initial in
             CategoryReviewSheet(result: Binding(

@@ -352,7 +352,11 @@ final class SpeedViewModel: ObservableObject {
 // MARK: - View
 
 struct SpeedView: View {
-    @StateObject private var vm = SpeedViewModel()
+    @StateObject private var vm: SpeedViewModel
+
+    init(vm: SpeedViewModel? = nil) {
+        _vm = StateObject(wrappedValue: vm ?? SpeedViewModel())
+    }
 
     var body: some View {
         ScrollView {

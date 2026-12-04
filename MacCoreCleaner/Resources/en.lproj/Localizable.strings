@@ -34,7 +34,7 @@
 "set.lang.system" = "System";
 "menu.about" = "About Mac Core";
 "menubar.open" = "Open Mac Core";
-"set.menuBarCaption" = "Choose live metrics, their order, display style, and refresh rate. Up to four readings can be shown.";
+"set.menuBarCaption" = "Choose live metrics, their order, display style, and refresh rate. Up to eight readings can be shown.";
 "menubar.quit" = "Quit Mac Core";
 "menubar.metric.cpu" = "CPU Usage";
 "menubar.metric.memory" = "Memory Usage";

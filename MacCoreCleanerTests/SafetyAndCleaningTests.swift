@@ -170,8 +170,17 @@ final class SafetyAndCleaningTests: XCTestCase {
 
         XCTAssertEqual(settings.menuBarMetrics, [.cpu, .memory, .temperature])
         settings.setMenuBarMetric(.diskFree, isEnabled: true)
-        settings.setMenuBarMetric(.battery, isEnabled: true)
         XCTAssertEqual(settings.menuBarMetrics, [.cpu, .memory, .temperature, .diskFree])
+        // The cap leaves room for one widget per module, and no more.
+        for metric in [MenuBarMetric.gpu, .networkDown, .networkUp, .battery] {
+            settings.setMenuBarMetric(metric, isEnabled: true)
+        }
+        XCTAssertEqual(settings.menuBarMetrics.count, SettingsStore.maxMenuBarMetrics)
+        settings.setMenuBarMetric(.systemPower, isEnabled: true)
+        XCTAssertFalse(settings.menuBarMetrics.contains(.systemPower))
+        for metric in [MenuBarMetric.gpu, .networkDown, .networkUp, .battery] {
+            settings.setMenuBarMetric(metric, isEnabled: false)
+        }
 
         settings.moveMenuBarMetric(.diskFree, offset: -1)
         XCTAssertEqual(settings.menuBarMetrics, [.cpu, .memory, .diskFree, .temperature])
@@ -188,13 +197,17 @@ final class SafetyAndCleaningTests: XCTestCase {
         let suiteName = "MacCoreCleanerTests.MenuBarMigration.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
+        // Unknown names and duplicates are dropped, and the list stops at the cap.
         defaults.set(
-            ["unknown", "cpu", "cpu", "memory", "temperature", "diskFree", "battery"],
+            ["unknown", "cpu", "cpu", "memory", "temperature", "diskFree", "battery",
+             "gpu", "networkDown", "networkUp", "batteryPower", "systemPower"],
             forKey: "menuBarMetrics"
         )
 
         let settings = SettingsStore(defaults: defaults)
-        XCTAssertEqual(settings.menuBarMetrics, [.cpu, .memory, .temperature, .diskFree])
+        XCTAssertEqual(settings.menuBarMetrics,
+                       [.cpu, .memory, .temperature, .diskFree, .battery, .gpu, .networkDown, .networkUp])
+        XCTAssertEqual(settings.menuBarMetrics.count, SettingsStore.maxMenuBarMetrics)
 
         defaults.set([], forKey: "menuBarMetrics")
         let recovered = SettingsStore(defaults: defaults)

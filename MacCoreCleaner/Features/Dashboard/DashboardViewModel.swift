@@ -136,8 +136,11 @@ final class DashboardViewModel: ObservableObject {
         guard !isPreparingClean, !isCleaning else { return }
         isPreparingClean = true
         defer { isPreparingClean = false }
-        let results = await services.scanner.scan(categories: [.userCache, .userLogs], progress: { _ in })
-        pendingItems = results.flatMap { $0.items }
+        async let storageScan = services.scanner.scan(categories: [.userCache, .userLogs], progress: { _ in })
+        async let devScan = services.developer.scan(categories: [.xcodeDerivedData, .simulatorCache, .gradleCache], progress: { _ in })
+        let storageItems = (await storageScan).flatMap(\.items).filter { $0.safety == .safe }
+        let devItems = (await devScan).flatMap(\.items).filter { $0.safety == .safe }
+        pendingItems = storageItems + devItems
         mode = .trash
         if pendingItems.isEmpty {
             lastOutcome = CleanOutcome(removedCount: 0, processedBytes: 0, failures: [], mode: mode)
