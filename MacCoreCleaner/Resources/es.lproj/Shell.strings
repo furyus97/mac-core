@@ -36,3 +36,5 @@
 "apps.lastUsed" = "Abierta por última vez %@";
 "home.scanPrompt" = "Descubre qué puedes limpiar";
 "home.scanNow" = "Analizar ahora";
+"home.spaceMeasure" = "Medir carpeta de inicio";
+"home.spaceMeasureNote" = "macOS puede pedir permiso antes de que Mac Core lea carpetas como Documentos, Música o Imágenes. No se modifica nada.";

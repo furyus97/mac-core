@@ -36,3 +36,5 @@
 "apps.lastUsed" = "上次打开 %@";
 "home.scanPrompt" = "找出可清理的内容";
 "home.scanNow" = "立即扫描";
+"home.spaceMeasure" = "测量个人文件夹";
+"home.spaceMeasureNote" = "读取“文稿”“音乐”“图片”等文件夹之前，macOS 可能会请求访问权限。不会更改任何内容。";

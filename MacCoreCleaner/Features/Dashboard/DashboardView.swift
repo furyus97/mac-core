@@ -185,9 +185,24 @@ struct DashboardView: View {
                 Button(tr("home.open") + " ›") { nav.selection = .spaceMap }.buttonStyle(.plain)
                     .font(.system(size: 12, weight: .semibold)).foregroundStyle(AppColor.primary)
             }
-            if vm.spaceNodes.isEmpty {
+            if vm.isMeasuringSpace && vm.spaceNodes.isEmpty {
                 VStack(spacing: 10) { ProgressView().controlSize(.small); Text(tr("common.scanning")).font(.mcCaption).foregroundStyle(AppColor.secondaryText) }
                     .frame(maxWidth: .infinity, minHeight: 240)
+            } else if vm.spaceNodes.isEmpty && vm.spaceMeasured {
+                Text(tr("spacemap.empty.message")).font(.mcCaption).foregroundStyle(AppColor.secondaryText)
+                    .frame(maxWidth: .infinity, minHeight: 240)
+            } else if vm.spaceNodes.isEmpty {
+                // Not measured yet: reading the home folder waits for the user, so launching never asks for access.
+                VStack(spacing: 12) {
+                    Button { Task { await vm.measureSpace() } } label: {
+                        Label(tr("home.spaceMeasure"), systemImage: "circle.hexagongrid")
+                    }
+                    .buttonStyle(.softCapsule)
+                    Text(tr("home.spaceMeasureNote")).font(.mcCaption).foregroundStyle(AppColor.secondaryText)
+                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 12)
+                .frame(maxWidth: .infinity, minHeight: 240)
             } else {
                 SpaceBubbleChart(nodes: vm.spaceNodes, onSelect: { node in
                     onSelectSpaceNode?(node)

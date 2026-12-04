@@ -36,3 +36,5 @@
 "apps.lastUsed" = "آخر فتح %@";
 "home.scanPrompt" = "اكتشف ما يمكنك تنظيفه";
 "home.scanNow" = "افحص الآن";
+"home.spaceMeasure" = "قياس مجلد المنزل";
+"home.spaceMeasureNote" = "قد يطلب macOS الإذن قبل أن يقرأ Mac Core مجلدات مثل المستندات أو الموسيقى أو الصور. لا يتم تغيير أي شيء.";

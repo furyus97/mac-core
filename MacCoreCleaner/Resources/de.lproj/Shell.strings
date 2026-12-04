@@ -36,3 +36,5 @@
 "apps.lastUsed" = "Zuletzt geöffnet %@";
 "home.scanPrompt" = "Finde, was du aufräumen kannst";
 "home.scanNow" = "Jetzt scannen";
+"home.spaceMeasure" = "Benutzerordner messen";
+"home.spaceMeasureNote" = "macOS fragt möglicherweise nach, bevor Mac Core Ordner wie Dokumente, Musik oder Bilder liest. Es wird nichts geändert.";

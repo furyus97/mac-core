@@ -36,3 +36,5 @@
 "apps.lastUsed" = "Aberto por último em %@";
 "home.scanPrompt" = "Descubra o que dá para limpar";
 "home.scanNow" = "Analisar agora";
+"home.spaceMeasure" = "Medir pasta pessoal";
+"home.spaceMeasureNote" = "O macOS pode pedir permissão antes que o Mac Core leia pastas como Documentos, Música ou Imagens. Nada é alterado.";

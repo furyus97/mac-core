@@ -36,3 +36,5 @@
 "apps.lastUsed" = "最終使用 %@";
 "home.scanPrompt" = "削除できる項目を探しましょう";
 "home.scanNow" = "今すぐスキャン";
+"home.spaceMeasure" = "ホームフォルダを計測";
+"home.spaceMeasureNote" = "書類、ミュージック、ピクチャなどのフォルダを読み取る前に、macOSがアクセスの許可を求めることがあります。何も変更されません。";

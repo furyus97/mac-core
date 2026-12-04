@@ -36,3 +36,5 @@
 "apps.lastUsed" = "Ouverte le %@";
 "home.scanPrompt" = "Découvrez ce que vous pouvez nettoyer";
 "home.scanNow" = "Analyser";
+"home.spaceMeasure" = "Mesurer le dossier de départ";
+"home.spaceMeasureNote" = "macOS peut demander votre accord avant que Mac Core ne lise des dossiers comme Documents, Musique ou Images. Rien n’est modifié.";

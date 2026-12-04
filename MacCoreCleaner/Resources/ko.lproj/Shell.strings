@@ -36,3 +36,5 @@
 "apps.lastUsed" = "마지막 실행 %@";
 "home.scanPrompt" = "정리할 항목을 찾아보세요";
 "home.scanNow" = "지금 검사";
+"home.spaceMeasure" = "홈 폴더 측정";
+"home.spaceMeasureNote" = "문서·음악·사진 같은 폴더를 읽기 전에 macOS가 접근 허용 여부를 물을 수 있습니다. 아무것도 변경하지 않습니다.";

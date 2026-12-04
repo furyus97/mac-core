@@ -61,3 +61,16 @@ final class PermissionManager: ObservableObject {
         }
     }
 }
+
+/// Whether macOS already lets this app read every folder (Full Disk Access).
+/// The check opens a file that only Full Disk Access unlocks and reads nothing from it;
+/// without the permission the open simply fails, so this never shows a prompt.
+enum FullDiskAccess {
+    static func isGranted() -> Bool {
+        let path = FileManager.default.homeDirectoryForCurrentUser.path + "/Library/Application Support/com.apple.TCC/TCC.db"
+        let descriptor = open(path, O_RDONLY)
+        guard descriptor >= 0 else { return false }
+        close(descriptor)
+        return true
+    }
+}

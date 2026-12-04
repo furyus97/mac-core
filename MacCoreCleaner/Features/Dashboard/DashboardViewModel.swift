@@ -32,6 +32,11 @@ final class DashboardViewModel: ObservableObject {
     @Published var unusedAppCount = 0
     @Published var lastScan: Date?
     private var overviewLoaded = false
+    /// The Space Map preview: measuring now, and whether it has been measured at least once.
+    @Published private(set) var isMeasuringSpace = false
+    @Published private(set) var spaceMeasured = false
+    private let measureHome: @Sendable () async -> [SpaceNode]
+    private let hasFullDiskAccess: @Sendable () -> Bool
 
     @Published var isLoading = false
     @Published var isEstimating = false
@@ -45,8 +50,16 @@ final class DashboardViewModel: ObservableObject {
     @Published private(set) var isPreparingClean = false
     @Published private(set) var isCleaning = false
 
-    init(services: AppServices? = nil) {
+    init(
+        services: AppServices? = nil,
+        measureHome: (@Sendable () async -> [SpaceNode])? = nil,
+        hasFullDiskAccess: @escaping @Sendable () -> Bool = FullDiskAccess.isGranted
+    ) {
         self.services = services ?? .shared
+        self.measureHome = measureHome ?? {
+            await SpaceMapService.children(of: FileManager.default.homeDirectoryForCurrentUser, limit: 7)
+        }
+        self.hasFullDiskAccess = hasFullDiskAccess
     }
 
     /// Refresh all live metrics. CPU/network are sampled twice with a short gap
@@ -117,17 +130,34 @@ final class DashboardViewModel: ObservableObject {
     func loadOverview(force: Bool = false) async {
         guard force || !overviewLoaded else { return }
         overviewLoaded = true
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        async let nodes = SpaceMapService.children(of: home, limit: 7)
+        async let space: Void = refreshSpacePreview()
         async let startup = StartupItemsService.list()
         async let protection = ProtectionService.evaluate()
-        spaceNodes = await nodes
+        await space
         startupCount = await startup.filter(\.isEnabled).count
         protectionScore = await protection.score
         let apps = await services.appInventory.installedApps()
         guard !Task.isCancelled else { return }
         appCount = apps.count
         unusedAppCount = apps.filter { !$0.isSystem && $0.isUnused() }.count
+    }
+
+    /// Measures the home folder for the Space Map preview. This reads Documents, Music, Pictures
+    /// and other protected folders, and macOS asks about each one, so it runs only when the user asks.
+    func measureSpace() async {
+        guard !isMeasuringSpace else { return }
+        isMeasuringSpace = true
+        defer { isMeasuringSpace = false }
+        spaceNodes = await measureHome()
+        spaceMeasured = true
+    }
+
+    /// The automatic path (launch, refresh, quick scan): measures only when it cannot bring up
+    /// permission prompts the user did not ask for. That is when access is already granted,
+    /// or when they have started a measurement themselves before.
+    func refreshSpacePreview() async {
+        guard spaceMeasured || hasFullDiskAccess() else { return }
+        await measureSpace()
     }
 
     /// One-tap safe cleanup: scans the always-safe categories and stages them for

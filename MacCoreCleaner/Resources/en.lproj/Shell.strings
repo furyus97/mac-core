@@ -36,3 +36,5 @@
 "apps.lastUsed" = "Last opened %@";
 "home.scanPrompt" = "Find what you can clean";
 "home.scanNow" = "Scan now";
+"home.spaceMeasure" = "Measure home folder";
+"home.spaceMeasureNote" = "macOS may ask before Mac Core reads folders such as Documents, Music or Pictures. Nothing is changed.";
